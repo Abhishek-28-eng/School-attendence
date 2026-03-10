@@ -1,4 +1,5 @@
 const db = require("../models");
+const { Op } = require("sequelize");
 const bcrypt = require("bcrypt");
 const { Parser } = require("json2csv");
 
@@ -7,26 +8,32 @@ const { Parser } = require("json2csv");
  */
 exports.createSchool = async (req, res) => {
   try {
-    const { name, latitude, longitude } = req.body;
+    const { name, latitude, longitude, radius } = req.body;
 
     if (!name) {
-      return res.status(400).json({ message: "School name is required" });
+      return res.status(400).json({
+        message: "School name is required",
+      });
     }
 
     const school = await db.School.create({
       name,
       latitude,
       longitude,
+      radius,
     });
 
     res.status(201).json(school);
+
   } catch (error) {
-    res.status(500).json({ message: "Error creating school", error });
+    res.status(500).json({
+      message: "Error creating school",
+    });
   }
 };
 
 /**
- * GET ALL SCHOOLS (For Dropdown)
+ * GET ALL SCHOOLS
  */
 exports.getSchools = async (req, res) => {
   try {
@@ -35,9 +42,12 @@ exports.getSchools = async (req, res) => {
       order: [["name", "ASC"]],
     });
 
-    res.status(200).json(schools);
+    res.json(schools);
+
   } catch (error) {
-    res.status(500).json({ message: "Error fetching schools", error });
+    res.status(500).json({
+      message: "Error fetching schools",
+    });
   }
 };
 
@@ -46,51 +56,86 @@ exports.getSchools = async (req, res) => {
  */
 exports.addTeacher = async (req, res) => {
   try {
-    const { name, email, password, schoolId, roleId } = req.body;
+    const {
+      name,
+      email,
+      password,
+      phone,
+      employeeId,
+      gender,
+      subject,
+      department,
+      qualification,
+      experienceYears,
+      joiningDate,
+      schoolId,
+      roleId,
+    } = req.body;
 
     if (!name || !email || !password || !schoolId) {
-      return res.status(400).json({ message: "All fields required" });
+      return res.status(400).json({
+        message: "Required fields missing",
+      });
     }
 
-    // Check if school exists
     const school = await db.School.findByPk(schoolId);
+
     if (!school) {
-      return res.status(404).json({ message: "School not found" });
+      return res.status(404).json({
+        message: "School not found",
+      });
     }
 
-    // Check duplicate email
-    const existing = await db.Teacher.findOne({ where: { email } });
+    const existing = await db.Teacher.findOne({
+      where: { email },
+    });
+
     if (existing) {
-      return res.status(400).json({ message: "Teacher already exists" });
+      return res.status(409).json({
+        message: "Teacher already exists",
+      });
     }
 
-    const hashed = await bcrypt.hash(password, 12);
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     const teacher = await db.Teacher.create({
       name,
       email,
-      password: hashed,
-      SchoolId: schoolId, // Make sure your model uses SchoolId
+      password: hashedPassword,
+      phone,
+      employeeId,
+      gender,
+      subject,
+      department,
+      qualification,
+      experienceYears,
+      joiningDate,
+      SchoolId: schoolId,
       RoleId: roleId,
+      status: "ACTIVE",
     });
 
     res.status(201).json({
       message: "Teacher created successfully",
       teacher,
     });
+
   } catch (error) {
-    res.status(500).json({ message: "Error adding teacher", error });
+    res.status(500).json({
+      message: "Error adding teacher",
+    });
   }
 };
 
 /**
- * ATTENDANCE REPORT WITH FILTER
+ * ATTENDANCE REPORT
  */
 exports.getReport = async (req, res) => {
   try {
     const { date, teacherId } = req.query;
 
     const where = {};
+
     if (date) where.date = date;
     if (teacherId) where.TeacherId = teacherId;
 
@@ -106,8 +151,11 @@ exports.getReport = async (req, res) => {
     });
 
     res.json(records);
+
   } catch (error) {
-    res.status(500).json({ message: "Error fetching report", error });
+    res.status(500).json({
+      message: "Error fetching report",
+    });
   }
 };
 
@@ -116,7 +164,16 @@ exports.getReport = async (req, res) => {
  */
 exports.exportCSV = async (req, res) => {
   try {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const dateQueryStr = sevenDaysAgo.toISOString().split("T")[0];
+
     const records = await db.Attendance.findAll({
+      where: {
+        date: {
+          [Op.gte]: dateQueryStr,
+        },
+      },
       include: [
         {
           model: db.Teacher,
@@ -125,6 +182,7 @@ exports.exportCSV = async (req, res) => {
       ],
       raw: true,
       nest: true,
+      order: [["date", "DESC"]],
     });
 
     const formatted = records.map((r) => ({
@@ -143,7 +201,10 @@ exports.exportCSV = async (req, res) => {
     res.header("Content-Type", "text/csv");
     res.attachment("attendance_report.csv");
     res.send(csv);
+
   } catch (error) {
-    res.status(500).json({ message: "Error exporting CSV", error });
+    res.status(500).json({
+      message: "Error exporting CSV",
+    });
   }
 };

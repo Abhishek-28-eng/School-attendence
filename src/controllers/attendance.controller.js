@@ -37,3 +37,4 @@ exports.markAttendance = async (req, res) => {
 
   res.json({ message: "Attendance marked" });
 };
+

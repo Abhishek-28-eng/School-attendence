@@ -1,10 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const adminController = require("../controllers/admin.controller");
+
 const authMiddleware = require("../middleware/auth.middleware");
 const { allowRoles } = require("../middleware/role.middleware");
 
-// Protect all admin routes
 router.use(authMiddleware);
 router.use(allowRoles("ADMIN"));
 
@@ -12,10 +12,10 @@ router.use(allowRoles("ADMIN"));
  * SCHOOL ROUTES
  */
 router.post("/school", adminController.createSchool);
-router.get("/schools", adminController.getSchools); // 👈 ADD THIS
+router.get("/schools", adminController.getSchools);
 
 /**
- * TEACHER ROUTES
+ * TEACHER ROUTE
  */
 router.post("/teacher", adminController.addTeacher);
 

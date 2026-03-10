@@ -1,56 +1,17 @@
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+// WelcomeScreenTwo is no longer used separately.
+// All 3 onboarding slides are handled in WelcomeScreenOne.js
+// This file is kept as a safe redirect in case it's ever referenced.
+import React, { useEffect } from "react";
+import { View, ActivityIndicator } from "react-native";
 
 export default function WelcomeScreenTwo({ navigation }) {
+  useEffect(() => {
+    navigation.replace("WelcomeOne");
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Why Choose Us?</Text>
-
-      <View style={styles.featureBox}>
-        <Text style={styles.feature}>📍 GPS-Based Attendance</Text>
-        <Text style={styles.feature}>📊 Real-Time Reports</Text>
-        <Text style={styles.feature}>🔐 Secure Role-Based Access</Text>
-      </View>
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => navigation.navigate("Login")}
-      >
-        <Text style={styles.buttonText}>Get Started</Text>
-      </TouchableOpacity>
+    <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#0c1445" }}>
+      <ActivityIndicator color="#3b82f6" size="large" />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f4f6f9",
-    justifyContent: "center",
-    padding: 30,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginBottom: 30,
-  },
-  featureBox: {
-    marginBottom: 40,
-  },
-  feature: {
-    fontSize: 16,
-    marginBottom: 15,
-  },
-  button: {
-    backgroundColor: "#2563eb",
-    paddingVertical: 15,
-    borderRadius: 30,
-    alignItems: "center",
-  },
-  buttonText: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-});

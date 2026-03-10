@@ -8,5 +8,6 @@ router.use(authMiddleware);
 router.use(allowRoles("TEACHER"));
 
 router.post("/mark-attendance", teacherController.markAttendance);
+router.get("/history", teacherController.getHistory);
 
 module.exports = router;
